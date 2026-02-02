@@ -1,6 +1,7 @@
 import numpy as np
 from gameMainProcess import MainProcess
 from gameSubprocess import SubProcess
+from utils import isOverlap
 
 class Game:
     def __init__(self,w:int,h:int,chunk_size:int=4, color_amount:int=4):
@@ -40,12 +41,29 @@ class Game:
         self.subprocess.rotate(rot90)
 
 
+    def isContactAvailable(self):
+        # Make contact available
+        # In the past I made base horizontal checking
+        # But figure can make contact by diagonal and I needed to fix that
+        clear_area = self.area.copy()
+        clear_area[clear_area < 0] = 0
+
+        filter01 = np.roll(self.subprocess.active, 1,axis=0)
+        filter01 = np.roll(filter01, 1, axis=1)
+        filter01 = isOverlap(filter01, clear_area)
+
+        filter02 = np.roll(self.subprocess.active, 1,axis=0)
+        filter02 = np.roll(filter02, -1, axis=1)
+        filter02 = isOverlap(filter02, clear_area)
+
+        return filter01 or filter02 or self.subprocess.vpredict(1)
+
     async def contact_layers(self):
         if self.subprocess.isEmpty():
             return
         # If figure in subprocess has contact with main process
         # Figure transforms to main layer
-        if self.subprocess.vpredict(1):
+        if self.isContactAvailable():
             self.mainprocess.area += self.subprocess.draw()
             self.subprocess.clear()
     async def set_newfigure_position(self):
@@ -69,7 +87,7 @@ class Game:
         # Add new figure to game after fall one in front of it
         self.subprocess.figure.set_figure(np.random.randint(0,3),
                                           np.random.randint(1,5),
-                                          np.random.randint(1,self.color_amount-1))
+                                          np.random.randint(1,self.color_amount+1))
 
         await self.set_newfigure_position()
 

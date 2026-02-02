@@ -18,7 +18,6 @@ class Animator:
 
         self.screen = pygame.display.set_mode((self.screen_size[0]*pixel_size[0],
                                               self.screen_size[1]*pixel_size[1]))
-        self.clock = pygame.time.Clock()
     async def fill(self,x:int,y:int,color:tuple):
         # Fill Only One Cell In Game Area
         if color is None:

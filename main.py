@@ -10,11 +10,13 @@ pygame.display.set_caption("Sand Tetris")
 
 screen_size = (60, 100)
 chunk_size = 5
-game = Game(screen_size[0], screen_size[1], chunk_size)
+color_amount = 2 # Now max color amount is 3
+game = Game(screen_size[0], screen_size[1], chunk_size, color_amount)
 
 pixel_size = (6,6)
 animator = Animator(game,pixel_size)
 
+clock = pygame.time.Clock()
 # Main game loop
 async def main():
     running = True
@@ -41,6 +43,7 @@ async def main():
         if(await game.isGameOver()):
             running = False
 
+        clock.tick(60)
 
 if __name__ == "__main__":
     asyncio.run(main())

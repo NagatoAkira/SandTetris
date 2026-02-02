@@ -70,7 +70,7 @@ class MainProcess:
 
         image = self.vanishlist[0].copy()
         for img in self.vanishlist:
-            image[image!=img] = img[image!=img]
+            image += img
         self.vanishlist.clear()
         return image
     def show(self):
