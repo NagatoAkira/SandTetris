@@ -15,8 +15,8 @@ class SubProcess:
         # Figure position
         self.chunk_size = self.figure.chunk_size
         self.figcoor = np.array([x+self.chunk_size,
-                                        y], # I am not sure where added chunk size
-                                        dtype=int)
+                                        y+self.chunk_size],
+                                                dtype=int)
         # Active Template of Figure (IMPORTANT)
         self.updateFigureTemplate()
     def updateFigureCoordinates(self,x,y):
@@ -38,7 +38,7 @@ class SubProcess:
     def vpredict(self, shift:int=0):
         # It is vertical permission
         return isOverlap(self.area, np.roll(self.active,shift,axis=0))
-    def moveh(self,x:int):
+    async def moveh(self,x:int=0):
         #Move figure horizontally
         if not self.hpredict(x):
             self.figcoor[0] += x
@@ -66,7 +66,7 @@ class SubProcess:
         if self.figure.figure is None:
             return
         #Summarize all second process
-        self.moveh(x)
+        await self.moveh(x)
         await self.movev(y)
         self.rotate(rot90)
         # We need update that variable very often to create anchor for figure

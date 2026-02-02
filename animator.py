@@ -1,6 +1,6 @@
 import pygame
-import numpy as np
 from utils import colors
+
 from game import Game
 
 class Animator:

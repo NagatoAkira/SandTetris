@@ -30,7 +30,7 @@ class MainProcess:
             self.area[(self.chunk_size+i)] = l2
         self.area = self.area[::-1]
 
-    async def shake(self, map_:np.array, digit: int):
+    def shake(self, map_:np.array, digit: int):
         # Agent search alternative ways
         # And using that program finally can clean clusters
         # It is using 'map' variable from Pathfinding
@@ -38,6 +38,7 @@ class MainProcess:
         while np.prod(map_[shake]) == 0:
             map_[shake] = self.area[shake]
             shake = bind(self.area,map_, digit)
+        return shake.astype(int)
     async def collect(self):
         # Vanish sand clusters with same color
         pf = self.pathfinding
@@ -59,8 +60,8 @@ class MainProcess:
                                  self.area.shape[1] - self.chunk_size - 1)
                     pf.run()
 
-                    await self.shake(pf.getmap(),elem)
-                    self.vanishlist.append(pf.getmap())
+                    shake = self.shake(pf.getmap(),elem)
+                    self.vanishlist.append(shake)
     def vanish(self, threshold:int=0):
         # Collect all vanish layers and overlap each other
         # And return ready template of cluster to vanish it
@@ -69,7 +70,7 @@ class MainProcess:
 
         image = self.vanishlist[0].copy()
         for img in self.vanishlist:
-            image[image==img] = img[image==img]
+            image[image!=img] = img[image!=img]
         self.vanishlist.clear()
         return image
     def show(self):

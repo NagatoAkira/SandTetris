@@ -9,10 +9,10 @@ pygame.init()
 pygame.display.set_caption("Sand Tetris")
 
 screen_size = (60, 100)
-chunk_size = 4
+chunk_size = 5
 game = Game(screen_size[0], screen_size[1], chunk_size)
 
-pixel_size = (4,4)
+pixel_size = (6,6)
 animator = Animator(game,pixel_size)
 
 # Main game loop
@@ -23,13 +23,23 @@ async def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-            if event.type == pygame.K_RIGHT:
-                await game.move(1)
-            if event.type == pygame.K_LEFT:
-                await game.move(-1)
+
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_RIGHT:
+                    await game.move(1)
+                if event.key == pygame.K_LEFT:
+                    await game.move(-1)
+                if event.key == pygame.K_UP:
+                    await game.rotate(1)
+            if event.type == pygame.KEYUP:
+                await game.stop()
+
 
         await animator.update()
         await game.update()
+
+        if(await game.isGameOver()):
+            running = False
 
 
 if __name__ == "__main__":
